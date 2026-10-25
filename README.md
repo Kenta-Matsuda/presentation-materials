@@ -6,7 +6,7 @@
 
 | 年月 | タイトル | パス |
 | --- | --- | --- |
-| 2026.10 | AWS 認定の学習サイトを作った話（AWS認定合格ナビゲーター） | [`2026_10/aws-certification-navigator/`](2026_10/aws-certification-navigator/slides.html) |
+| 2026.10 | AWS 認定の学習サイトをサーバレスで作って運用している話 | [`2026_10/aws-certification-navigator/`](2026_10/aws-certification-navigator/) |
 | 2026.10 | AWS×教育の公式リソース100連発 | [`2026_10/aws-and-bunkyo-resources-index/`](2026_10/aws-and-bunkyo-resources-index/) |
 | 2026.09 | 最近AIでやったこと10選 | [`2026_09/what-did-with-ai-recently/`](2026_09/what-did-with-ai-recently/) |
 
