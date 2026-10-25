@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 1 問ずつ、ほかの問題を知らないまま作らせると、同じ無難な答えに寄る（仕組みを表した図） -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 380px; }
+  .q { font-size: 18px; }
+  .q small { font-size: 14px; color: var(--grey); }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="box col q" id="q1" style="left:0;top:0;width:300px;height:64px">問 1 を作って<small>ほかの問題は知らない</small></div>
+  <div class="box col q" id="q2" style="left:0;top:84px;width:300px;height:64px">問 2 を作って<small>ほかの問題は知らない</small></div>
+  <div class="box col q" id="q3" style="left:0;top:168px;width:300px;height:64px">問 3 を作って<small>ほかの問題は知らない</small></div>
+  <div class="lbl" style="left:130px;top:240px;font-size:24px">⋮</div>
+  <div class="box col q" id="q65" style="left:0;top:300px;width:300px;height:64px">問 65 を作って<small>ほかの問題は知らない</small></div>
+  <div class="box ink col" id="ai" style="left:420px;top:132px;width:200px;height:116px">Gemini<small style="color:#ddd">毎回いちばん<br>無難な答えを選ぶ</small></div>
+  <div class="box hot col" id="ans" style="left:740px;top:120px;width:400px;height:140px;font-size:24px">正解が「AI 推進の専門組織<br>（CoE）を作る」ばかりになる<small style="font-size:16px;margin-top:8px">教材データに「CoE」は一度も出てこない</small></div>
+<div class="tag" style="right:0;top:0;font-size:18px;padding:5px 12px;background:var(--grey)">BEFORE 改善前</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  for (const q of ['#q1', '#q2', '#q3', '#q65']) wire(q, '#ai', {elbow: 'hv'});
+  wire('#ai', '#ans', {hot: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

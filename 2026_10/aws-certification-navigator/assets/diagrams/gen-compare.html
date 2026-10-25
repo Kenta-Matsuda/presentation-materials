@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 作問パイプラインの改善前（左）と改善後（右）を並べる -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 440px; }
+  .panel { position: absolute; top: 0; height: 440px; border: 2px solid var(--line); background: #f6f4ee; }
+  .panel.after { border: 3px solid var(--hot); background: #fff; }
+  .ph { position: absolute; left: 0; top: 0; right: 0; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 14px;
+        font-family: var(--font-mono); font-weight: 800; font-size: 20px; letter-spacing: .08em; background: var(--grey); color: #fff; }
+  .after .ph { background: var(--hot); }
+  .ph span { font-family: var(--font-body); font-size: 17px; letter-spacing: 0; font-weight: 700; }
+  .box { font-size: 17px; }
+  .box small { font-size: 13px; }
+  .q { color: #5c5a54; border-color: #9c998f; }
+  .res { position: absolute; font-size: 17px; font-weight: 900; text-align: center; line-height: 1.4; }
+  .who { position: absolute; font-family: var(--font-mono); font-weight: 800; font-size: 12px; padding: 1px 6px; color: #fff; }
+  .who.p { background: var(--ink); }
+  .who.a { background: var(--hot); }
+  /* 枠の背景の上に線を描き、箱は線の上に出す */
+  .panel { z-index: 0; } #wires { z-index: 1; } .box, .who, .res, .lbl { z-index: 2; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+
+  <!-- 改善前 -->
+  <div class="panel" style="left:0;width:520px"><div class="ph">BEFORE<span>改善前：1 問ずつ AI に任せる</span></div></div>
+  <div class="box col q" id="b1" style="left:24px;top:70px;width:220px;height:52px">問 1 を作って<small>ほかの問題は知らない</small></div>
+  <div class="box col q" id="b2" style="left:24px;top:136px;width:220px;height:52px">問 2 を作って<small>ほかの問題は知らない</small></div>
+  <div class="box col q" id="b3" style="left:24px;top:202px;width:220px;height:52px">問 3 を作って<small>ほかの問題は知らない</small></div>
+  <div class="lbl" style="left:124px;top:258px;background:transparent">⋮</div>
+  <div class="box col q" id="b65" style="left:24px;top:296px;width:220px;height:52px">問 65 を作って<small>ほかの問題は知らない</small></div>
+  <div class="box ink col" id="bres" style="left:300px;top:160px;width:196px;height:96px">正解が<br>「CoE を作る」に<br>寄る</div>
+  <div class="res" style="left:24px;top:372px;width:472px;color:#5c5a54">何を問うかを決めていないので、<br>毎回いちばん無難な答えになる</div>
+
+  <!-- 改善後 -->
+  <div class="panel after" style="left:560px;width:580px"><div class="ph">AFTER<span>改善後：計画してから作る</span></div></div>
+  <div class="box col" id="a1" style="left:600px;top:66px;width:250px;height:46px">1 設計：範囲と問題数</div>
+  <div class="box hot col" id="a2" style="left:600px;top:128px;width:250px;height:46px">2 出題計画：全体を 1 回で</div>
+  <div class="box hot col" id="a3" style="left:600px;top:190px;width:250px;height:46px">3 作問：計画に沿って</div>
+  <div class="box col" id="a4" style="left:600px;top:252px;width:250px;height:46px">4 検査：似た問題はないか</div>
+  <div class="box hot col" id="a5" style="left:600px;top:314px;width:250px;height:46px">5 査読：正しいか</div>
+  <div class="who p" style="left:860px;top:80px">プログラム</div>
+  <div class="who a" style="left:860px;top:142px">AI</div>
+  <div class="who a" style="left:860px;top:204px">AI</div>
+  <div class="who p" style="left:860px;top:266px">プログラム</div>
+  <div class="who a" style="left:860px;top:328px">AI</div>
+  <div class="box col" id="ares" style="left:960px;top:160px;width:160px;height:96px;border-color:var(--hot);color:var(--hot);font-weight:900">問う中身が<br>重ならない</div>
+  <div class="res" style="left:590px;top:372px;width:540px;color:var(--hot)">何を問うかを先に決め、<br>AI には考える仕事だけを渡す</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  for (const b of ['#b1', '#b2', '#b3', '#b65']) wire(b, '#bres', {elbow: 'hv'});
+  wire('#a1', '#a2', {from: 'b', to: 't'});
+  wire('#a2', '#a3', {from: 'b', to: 't'});
+  wire('#a3', '#a4', {from: 'b', to: 't'});
+  wire('#a4', '#a5', {from: 'b', to: 't'});
+  wire('#a5', '#ares', {from: 'r', to: 'b', elbow: 'h', hot: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

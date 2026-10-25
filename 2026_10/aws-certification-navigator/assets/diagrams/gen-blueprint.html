@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- ① 設計図。プログラムが 1 問ごとの枠を作る。左：材料、中：枠の例（値はたとえ）、右：正解の記号を均等に割り当てた結果 -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 420px; }
+  .hd { position: absolute; top: 0; font-size: 18px; font-weight: 900; border-bottom: 3px solid var(--ink); padding-bottom: 4px; }
+  .src { position: absolute; left: 0; width: 250px; border: 2px dashed var(--grey); background: var(--bone); padding: 8px 12px; font-size: 16px; line-height: 1.35; }
+  .src small { display: block; font-size: 14px; font-weight: 500; color: #4a4843; }
+  .slot { position: absolute; left: 310px; width: 470px; border: 3px solid var(--ink); background: #fff; font-size: 15px; }
+  .slot .h { background: var(--ink); color: #fff; font-family: var(--font-mono); font-size: 14px; padding: 3px 10px; display: flex; justify-content: space-between; }
+  .slot .h b { color: var(--hot); background: #fff; padding: 0 6px; }
+  .slot table { border-collapse: collapse; width: 100%; }
+  .slot td { padding: 3px 10px; border-top: 1px solid #e3dfd5; line-height: 1.3; }
+  .slot td:first-child { width: 86px; color: var(--grey); font-size: 14px; }
+  .ghost { position: absolute; left: 310px; width: 470px; height: 30px; border: 2px solid #b9b5aa; background: #fff; color: #9a968c; font-size: 14px; display: flex; align-items: center; padding: 0 10px; font-family: var(--font-mono); }
+  .chart { position: absolute; left: 850px; top: 60px; width: 290px; height: 250px; border: 3px solid var(--hot); background: #fff; padding: 12px 16px; }
+  .chart .t { font-size: 17px; font-weight: 900; color: var(--hot); }
+  .bars { position: absolute; left: 22px; bottom: 16px; display: flex; gap: 20px; align-items: flex-end; height: 150px; }
+  .bar { width: 46px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar i { display: block; width: 100%; background: var(--hot); }
+  .bar em { font-style: normal; font-size: 14px; color: var(--hot); }
+  .bar span { font-family: var(--font-mono); font-weight: 800; font-size: 18px; margin-top: 2px; }
+  .note { position: absolute; left: 850px; top: 324px; width: 290px; font-size: 15px; line-height: 1.4; color: #4a4843; font-weight: 500; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="hd" style="left:0;width:250px">材料</div>
+  <div class="hd" style="left:310px;width:470px">1 問ごとの枠 ・ 問題数分を作成</div>
+  <div class="hd" style="left:850px;width:290px">正解の記号</div>
+
+  <div class="src" id="a1" style="top:50px">試験ガイド<small>分野ごとの出題の比率と、各分野のタスク</small></div>
+  <div class="src" id="a2" style="top:138px">出題のネタ<small>前頁で紹介した、タスクごとの出題材料</small></div>
+  <div class="src" id="a3" style="top:226px">問い方 7 種 ・ 立場 6 種 ・ 業界 10 種<small>立場は、問題文中で判断を下す人物。例：セキュリティ担当</small></div>
+
+  <div class="slot" id="slot" style="top:50px">
+    <div class="h"><span>問 1</span><span>正解の記号 <b>C</b></span></div>
+    <table>
+      <tr><td>タスク</td><td>1.1 AWS リソースへのセキュアなアクセスを設計する</td></tr>
+      <tr><td>ネタ</td><td>統制をルート・OU・アカウントのどこに置くか</td></tr>
+      <tr><td>問い方</td><td>最初に取るべき行動を選ぶ</td></tr>
+      <tr><td>立場</td><td>セキュリティ担当</td></tr>
+      <tr><td>業界</td><td>金融・保険</td></tr>
+    </table>
+  </div>
+  <div class="ghost" style="top:264px">問 2 ・ タスク 3.2 ・ 別のネタ ・ 正解の記号 A</div>
+  <div class="ghost" style="top:302px">問 3 ・ タスク 2.1 ・ 別のネタ ・ 正解の記号 D</div>
+  <div class="ghost" style="top:340px;border-style:dashed">…</div>
+  <div class="ghost" style="top:378px">問 65 ・ タスク 4.3 ・ 別のネタ ・ 正解の記号 B</div>
+
+  <div class="chart" id="chart">
+    <div class="t">65 問ならほぼ均等</div>
+    <div class="bars">
+      <div class="bar"><em>16</em><i style="height:96px"></i><span>A</span></div>
+      <div class="bar"><em>16</em><i style="height:96px"></i><span>B</span></div>
+      <div class="bar"><em>17</em><i style="height:102px"></i><span>C</span></div>
+      <div class="bar"><em>16</em><i style="height:96px"></i><span>D</span></div>
+    </div>
+  </div>
+  <div class="note">17 回になる記号は毎回異なる。枠の値は、同じ組み合わせが連続しないよう分散させる</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  for (const id of ['#a1', '#a2', '#a3']) wire(id, '#slot', {elbow: 'hv'});
+  wire('#slot', '#chart', {elbow: 'hv', hot: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

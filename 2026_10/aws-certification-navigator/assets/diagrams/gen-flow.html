@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- AI で模擬問題を作る流れ。Gemini 以外はブラウザの中で動く -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 400px; }
+  .box { font-size: 19px; }
+  .box small { font-size: 15px; margin-top: 4px; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="box hot col" id="g" style="left:380px;top:0;width:420px;height:84px">Gemini<small>学習者のキーで呼ぶ</small></div>
+
+  <div class="group dashed" style="left:0;top:130px;width:1140px;height:270px">
+    <div class="gl" style="background:var(--bone);padding:0 8px">学習者のブラウザ</div>
+  </div>
+  <div class="box col" id="d1" style="left:20px;top:170px;width:250px;height:90px">試験の出題範囲<small>試験ガイドのドメインとタスク</small></div>
+  <div class="box col" id="d2" style="left:20px;top:290px;width:250px;height:90px">公式ドキュメントの一覧<small>タスクごとのタイトルと URL</small></div>
+  <div class="box ink col" id="p" style="left:330px;top:220px;width:250px;height:110px">指示を組み立てる<small style="color:#ddd">「渡したドキュメントの範囲で<br>問題と解説を書いて」</small></div>
+  <div class="box col" id="c" style="left:640px;top:220px;width:220px;height:110px">形を確かめる<small>選択肢は 4 つか<br>引用 URL は一覧にあるか</small></div>
+  <div class="box col" id="s" style="left:910px;top:220px;width:210px;height:110px">1 問ずつ保存して<br>出題する<small>ブラウザの中に残る</small></div>
+  <div class="lbl" style="left:466px;top:140px">出題範囲と一覧を渡す</div>
+  <div class="lbl" style="left:762px;top:140px">問題・選択肢・解説が返る</div>
+  <div id="a1" data-self="1" style="position:absolute;left:455px;top:84px;width:1px;height:1px"></div>
+  <div id="a2" data-self="1" style="position:absolute;left:750px;top:84px;width:1px;height:1px"></div>
+<div class="tag" style="left:0;top:0;font-size:18px;padding:5px 12px;background:var(--grey)">BEFORE 最初の作り方</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#d1', '#p', {elbow: 'hv'});
+  wire('#d2', '#p', {elbow: 'hv'});
+  wire('#p', '#a1', {from: 't', to: 'b', hot: true});
+  wire('#a2', '#c', {from: 'b', to: 't', hot: true});
+  wire('#c', '#s');
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

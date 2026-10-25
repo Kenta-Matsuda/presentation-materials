@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- SAM とはの流れ図。開発者が手元で行う作業（書く・コマンドを実行）と、AWS が自動で行う処理（展開・作成）を枠で分け、変換を人がするように見えないようにする -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 150px; }
+  .zone { position: absolute; top: 0; height: 150px; border: 2px dashed var(--grey); }
+  .zone .zl { position: absolute; left: 10px; top: 8px; font-weight: 900; font-size: 17px; }
+  .zone.aws { border-color: var(--hot); }
+  .zone.aws .zl { color: var(--hot); }
+  .box { top: 42px; width: 230px; height: 92px; font-size: 18px; flex-direction: column; }
+  .box small { font-size: 14px; margin-top: 4px; color: #4a4843; line-height: 1.35; text-align: center; }
+  .box.ink small, .box.hot small { color: #eee; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="zone" style="left:0;width:540px"><span class="zl">開発者が手元で行う作業</span></div>
+  <div class="zone aws" style="left:580px;width:560px"><span class="zl">AWS が自動で行う処理</span></div>
+
+  <div class="box" id="b1" style="left:20px">template.yaml を記述<small>SAM の簡潔な記法</small></div>
+  <div class="box ink" id="b2" style="left:290px">コマンドを実行<small>sam build<br>sam deploy</small></div>
+  <div class="box" id="b3" style="left:600px">CloudFormation<small>SAM の記法を<br>通常の CloudFormation に展開</small></div>
+  <div class="box hot" id="b4" style="left:890px">リソースが作成される<small>Lambda・DynamoDB・S3 …</small></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#b1', '#b2', {});
+  wire('#b2', '#b3', {});
+  wire('#b3', '#b4', {hot: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

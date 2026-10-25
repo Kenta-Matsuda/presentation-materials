@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- SAP-C02 の本番模擬試験として、サイトの手元の複製（問題数だけ 8 問に減らしたもの）で Gemini が 2026-10-24 に実際に作った問題と解説。文は手を加えずに載せる。生成元：scratchpad の sap1.json の 6 問目 -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1180px; height: 506px; font-feature-settings: "palt"; }
+  .panel { position: absolute; top: 0; height: 506px; background: #fff; border: 3px solid var(--ink); padding: 0 16px 10px; }
+  .panel h3 { margin: 0 -16px 8px; padding: 4px 16px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 900; }
+  .q { font-size: 14px; line-height: 1.45; font-weight: 500; margin: 0 0 8px; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { font-size: 13px; line-height: 1.4; font-weight: 500; border: 2px solid var(--line); padding: 4px 8px; margin-top: 5px; position: relative; }
+  li.ok { border-color: var(--hot); background: #fff3ec; padding-right: 54px; }
+  .badge { position: absolute; right: 6px; top: 6px; background: var(--hot); color: #fff; font-size: 13px; padding: 1px 6px; }
+  .ex p { font-size: 13px; line-height: 1.45; font-weight: 500; margin: 0 0 6px; }
+  .ex p b { font-weight: 900; color: var(--hot); }
+  .ex p.ref { font-family: var(--font-mono); font-size: 11.5px; color: #3b6fb6; margin: 0; word-break: break-all; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="panel" style="left:0;width:676px">
+    <h3>問題</h3>
+    <p class="q">ある地方自治体は、ミッションクリティカルな住民サービスシステムを2つのリージョンでアクティブ／パッシブ構成（ホットスタンバイ）で運用しています。現在、Route 53とCloudWatchアラームを用いたイベント駆動型のDR発動プロセスを実装しており、フェイルオーバー試験ではRTOおよびRPOの要件を満たすことが確認されています。しかし、フェイルバック（プライマリリージョンへの復旧）のプロセスにおいて、セカンダリリージョンで生成・更新されたデータとプライマリリージョン間の不整合が検知できず、サービス再開後にデータ破損が発生するリスクが懸念されています。運用上の優秀性を高め、フェイルバック時の運用リスクを最小化するために、アーキテクトが実施すべき最も適切な対策はどれですか。</p>
+    <ol><li class="ok">A. フェイルバック実行前に、アプリケーションの読み取り専用モードへの切り替えと、最新のチェックポイント時点までのデータ整合性検証を行うための自動化されたリカバリ確認プロセスをSystems Manager Automationランブックとして定義し、実行する。<b class=badge>正解</b></li><li class="">B. フェイルバック実施時に、プライマリとセカンダリの全インスタンスに対して最新のAmazon Machine Image (AMI)を強制的にデプロイし、インフラストラクチャを再構築することで、実行環境の完全な同一性と整合性を担保する。</li><li class="">C. フェイルオーバー発生時に、全てのトラフィックをセカンダリリージョンへ切り替えた直後、最短時間でプライマリリージョンへ自動的にトラフィックを戻すようスクリプト化し、データの滞留時間を最小化する。</li><li class="">D. マルチリージョン間でのネットワークスループットを最大化するために、フェイルバック時のみ一時的にリージョン間通信のセキュリティグループ制限を無効化し、データベースのフル同期を最優先で実行する構成に変更する。</li></ol>
+  </div>
+  <div class="panel ex" style="left:692px;width:488px">
+    <h3>解説</h3>
+    <p><b>正解理由:</b> DRフェイルバックにおいて最大の懸念は、パッシブ運用期間中に発生したデータの差異を解消し、整合性を担保した状態でサービスを戻すことです。Systems Manager Automationを使用して、整合性チェックとデータ同期の確認を自動化することは、ヒューマンエラーを排除し、復旧後のデータ破損を防止する最も確実な手法です。</p><p><b>各選択肢の解説:</b></p><p>B. インスタンスのAMI更新は環境の構築には役立ちますが、データの整合性検証（データベースの差分など）を直接解決する手段ではありません。</p><p>C. フェイルバックを直後に行うことは、新リージョンでの安定稼働を確認する前にプライマリに戻すことになり、二次障害のリスクを高めます。</p><p>D. セキュリティグループの制限を無効化することはセキュリティポリシーに違反する行為であり、また同期の論理的な検証なしに同期を強制することは不適切です。</p><p><b>ベストプラクティス:</b> Well-Architectedフレームワークの「運用上の優秀性」および「信頼性」の柱に基づき、フェイルバックは計画的かつ検証可能なプロセスである必要があります。特にAWS Systems Manager Automationは、複雑な手順を自動化し、一貫したリカバリ手順を保証するために推奨されています。</p><p class="ref">参考: https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/systems-manager-automation.html</p><p class="ref">参考: https://aws.amazon.com/blogs/architecture/implementing-multi-region-disaster-recovery-using-event-driven-architecture/</p>
+  </div>
+</div>
+<script>window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });</script>
+</body></html>

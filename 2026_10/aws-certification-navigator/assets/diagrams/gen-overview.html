@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 改善後の作問の流れの一枚絵。① 設計図 → ② 出題計画 → ③ 作問 → ④ 検査 → ⑤ 査読と修正。白はプログラム、オレンジは AI が担当段。入力は試験ガイドと出題のネタ、出力は模擬試験 -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 400px; }
+  .lane { position: absolute; left: 0; width: 1140px; border-top: 2px solid var(--line); }
+  .lane .tag { left: 0; top: -2px; }
+  .st { position: absolute; width: 200px; height: 170px; border: 3px solid var(--ink); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 19px; line-height: 1.3; padding: 6px; }
+  .st.ai { background: var(--hot); border-color: var(--hot); color: #fff; }
+  .st small { display: block; font-size: 14px; font-weight: 500; margin-top: 6px; line-height: 1.35; }
+  .st .n { position: absolute; left: -3px; top: -3px; background: var(--ink); color: #fff; font-family: var(--font-mono); font-weight: 800; font-size: 16px; padding: 2px 8px; }
+  .st.ai .n { background: #fff; color: var(--hot); }
+  .st .who { position: absolute; bottom: 8px; font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--grey); }
+  .st.ai .who { color: #ffe0d1; }
+  .legend { position: absolute; left: 0; top: 350px; display: flex; gap: 22px; font-size: 16px; align-items: center; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .legend i { display: inline-block; width: 28px; height: 20px; }
+  .io { position: absolute; border: 2px dashed var(--grey); background: var(--bone); display: flex; flex-direction: column; justify-content: center; padding: 6px 12px; font-size: 17px; line-height: 1.35; }
+  .io small { font-size: 14px; font-weight: 500; color: #4a4843; }
+  .io.out { border: 3px solid var(--ink); background: var(--ink); color: #fff; }
+  .io.out small { color: #ddd; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="io" id="in" style="left:0;top:0;width:470px;height:70px">試験ガイド ・ 出題のネタ<small>AWS の公式文書と、そこから事前に整理した出題材料</small></div>
+
+  <div class="st" id="s1" style="left:0;top:120px"><span class="n">1</span>設計図<small>1 問ごとに出題範囲・材料・問い方と正解の記号を決定</small><span class="who">プログラム</span></div>
+  <div class="st ai" id="s2" style="left:235px;top:120px"><span class="n">2</span>出題計画<small>試験全体を一度に見渡し、出題内容の重複を防ぐ</small><span class="who">AI</span></div>
+  <div class="st ai" id="s3" style="left:470px;top:120px"><span class="n">3</span>作問<small>計画の 1 行に沿って 1 問ずつ作成</small><span class="who">AI</span></div>
+  <div class="st" id="s4" style="left:705px;top:120px"><span class="n">4</span>検査<small>形式を検査し、類似問題は再生成させる</small><span class="who">プログラム</span></div>
+  <div class="st ai" id="s5" style="left:940px;top:120px"><span class="n">5</span>査読と修正<small>正解を伏せて解答・採点し、修正または破棄</small><span class="who">AI</span></div>
+
+  <div class="io out" id="out" style="left:920px;top:330px;width:240px;height:70px">本番模擬試験<small>例：SAA-C03 なら 65 問</small></div>
+  <div id="pIn" data-self="1" style="position:absolute;left:100px;top:66px;width:1px;height:1px"></div>
+  <div class="legend"><span><i style="background:#fff;border:3px solid var(--ink)"></i>プログラムが担当</span><span><i style="background:var(--hot)"></i>AI が担当</span></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#pIn', '#s1', {from: 'b', to: 't'});
+  wire('#s1', '#s2', {hot: true});
+  wire('#s2', '#s3', {hot: true});
+  wire('#s3', '#s4', {hot: true});
+  wire('#s4', '#s5', {hot: true});
+  wire('#s5', '#out', {from: 'b', to: 't'});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

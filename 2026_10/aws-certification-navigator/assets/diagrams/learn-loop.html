@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 失敗から学ぶ仕組み。エージェントは毎晩、前夜の記録と手順書を読んでから Issue を解決し、振り返り・スクリプト化・手順書の更新をする。2〜4 の成果物は修正とは別の PR にまとめ、発表者がレビューする。それが翌晩のエージェントに引き継がれる -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1160px; height: 380px; }
+  .st { position: absolute; top: 30px; width: 190px; height: 124px; border: 3px solid var(--ink); background: #fff; padding: 8px 12px; }
+  .st.hot { background: var(--hot); border-color: var(--hot); color: #fff; }
+  .st.ink { background: var(--ink); color: #fff; }
+  .st i { font-style: normal; font-family: var(--font-mono); font-weight: 800; font-size: 15px; }
+  .st b { display: block; font-size: 19px; font-weight: 900; margin-top: 2px; }
+  .st span { display: block; margin-top: 4px; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
+  .out { position: absolute; top: 206px; width: 210px; height: 70px; flex-direction: column; line-height: 1.2; border: 2px dashed var(--ink); background: #fff; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+  .grp { position: absolute; left: 452px; top: 192px; width: 704px; height: 118px; border: 3px solid var(--hot); }
+  .grp .gl { position: absolute; right: 8px; bottom: 4px; font-size: 15px; color: var(--hot); font-weight: 900; }
+  .out small { font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; color: var(--grey); margin-top: 4px; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="st ink" id="s0" style="left:0"><i>START</i><b>読み込み</b><span>前夜の記録と手順書を最初に読む</span></div>
+  <div class="st" id="s1" style="left:237px"><i>1</i><b>Issue の解決</b><span>仕分け → 実装 → 検証</span></div>
+  <div class="st hot" id="s2" style="left:474px"><i>2</i><b>振り返り</b><span>失敗の原因と対策を書く</span></div>
+  <div class="st hot" id="s3" style="left:711px"><i>3</i><b>スクリプト化</b><span>漏れやすい確認を自動にする</span></div>
+  <div class="st hot" id="s4" style="left:948px"><i>4</i><b>手順書の更新</b><span>対策を手順書に書き足す</span></div>
+  <div class="out" id="o1" style="left:227px">修正の PR</div>
+  <div class="grp" id="grp" data-self="1"><span class="gl">別の PR ・ サイト運営者がレビュー</span></div>
+  <div class="out" id="o2" style="left:464px">失敗の記録<small>docs/wiki/…-playbook.md</small></div>
+  <div class="out" id="o3" style="left:701px">スクリプト<small>scripts/*.mjs</small></div>
+  <div class="out" id="o4" style="left:938px">手順書<small>エージェントの定義ファイル</small></div>
+  <div id="pA" data-self="1" style="position:absolute;left:803px;top:350px;width:1px;height:1px"></div>
+  <div id="pB" data-self="1" style="position:absolute;left:95px;top:350px;width:1px;height:1px"></div>
+  <div class="lbl" style="left:330px;top:338px;color:var(--hot)">翌晩のエージェントに引き継ぐ</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#s0', '#s1', {}); wire('#s1', '#s2', {}); wire('#s2', '#s3', {hot: true}); wire('#s3', '#s4', {hot: true});
+  for (const [s, o] of [['#s1', '#o1'], ['#s2', '#o2'], ['#s3', '#o3'], ['#s4', '#o4']]) wire(s, o, {from: 'b', to: 't'});
+  wire('#grp', '#pA', {from: 'b', to: 't', hot: true, noarrow: true});
+  wire('#pA', '#pB', {from: 'l', to: 'r', hot: true, noarrow: true});
+  wire('#pB', '#s0', {from: 't', to: 'b', hot: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- SAM と CloudFormation の比較。誰でも呼べる URL 付きの Lambda を作るとき、CloudFormation だけなら 5 つのリソースを全部書き、SAM なら関数 1 つを書けば残り 4 つは展開のときに自動で作られる -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1140px; height: 330px; }
+  .panel { position: absolute; top: 0; width: 540px; height: 330px; border: 3px solid var(--ink); background: #fff; padding: 12px 16px; }
+  .panel.sam { border-color: var(--hot); }
+  .panel h3 { margin: 0; font-size: 21px; font-weight: 900; display: flex; justify-content: space-between; align-items: baseline; }
+  .panel h3 small { font-size: 16px; color: var(--grey); }
+  .panel.sam h3, .panel.sam h3 small { color: var(--hot); }
+  .r { margin-top: 8px; height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 16px; border: 2px solid var(--ink); }
+  .r b { width: 210px; flex: none; font-family: var(--font-mono); font-size: 14px; }
+  .r span { font-weight: 500; font-size: 15px; }
+  .r.w { background: var(--ink); color: #fff; }
+  .r.w.hot { background: var(--hot); border-color: var(--hot); }
+  .r.auto { border: 2px dashed #a9a59a; color: #8a877f; }
+  .r.auto::after { content: '自動'; margin-left: auto; font-size: 13px; font-weight: 900; color: var(--hot); border: 1.5px solid var(--hot); padding: 0 6px; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="panel">
+    <h3>CloudFormation だけ<small>5 つすべてを記述 ・ 約 30 行</small></h3>
+    <div class="r w"><b>AWS::Lambda::Function</b><span>関数。コードを格納した S3 の場所も記述</span></div>
+    <div class="r w"><b>AWS::IAM::Role</b><span>関数の権限。許可する操作まで記述</span></div>
+    <div class="r w"><b>AWS::Lambda::Url</b><span>関数の呼び出し用 URL</span></div>
+    <div class="r w"><b>AWS::Lambda::Permission</b><span>URL を誰でも呼び出せる許可</span></div>
+    <div class="r w"><b>AWS::Lambda::Permission</b><span>URL 経由で関数を呼び出す許可</span></div>
+  </div>
+  <div class="panel sam" style="left:600px">
+    <h3>SAM<small>1 つの記述で残りは自動生成 ・ 約 10 行</small></h3>
+    <div class="r w hot"><b>AWS::Serverless::Function</b><span>関数・コードのフォルダ・許可する操作・URL</span></div>
+    <div class="r auto"><b>AWS::IAM::Role</b><span>許可する操作から生成</span></div>
+    <div class="r auto"><b>AWS::Lambda::Url</b><span>URL の 2 行から生成</span></div>
+    <div class="r auto"><b>AWS::Lambda::Permission</b><span>URL を誰でも呼び出せる許可</span></div>
+    <div class="r auto"><b>AWS::Lambda::Permission</b><span>URL 経由で関数を呼び出す許可</span></div>
+  </div>
+</div>
+<script>window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });</script>
+</body></html>

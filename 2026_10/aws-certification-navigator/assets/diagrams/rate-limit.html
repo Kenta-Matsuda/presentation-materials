@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 回数の数え方。index.mjs の enforceRateLimit。IP のハッシュと 10 分ごとの番号をキーにした項目の n を、DynamoDB の条件付き更新で 1 つ増やす。
+     n < 3 のときだけ更新が成功し、4 回目は ConditionalCheckFailedException になって 429 を返す。ttl で古い項目は自動で消える -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1160px; height: 400px; }
+  .card { position: absolute; border: 3px solid var(--ink); background: #fff; }
+  .card .h { background: var(--ink); color: #fff; font-size: 17px; font-weight: 900; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+  .card .h img { width: 26px; height: 26px; background: #fff; }
+  .card pre { margin: 0; padding: 10px 14px; font-family: var(--font-mono); font-weight: 500; font-size: 14.5px; line-height: 1.55; white-space: pre; }
+  .card pre b { color: var(--hot); font-weight: 800; }
+  .card pre .c { color: #8a877f; }
+  .item { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .item td { padding: 6px 12px; border-bottom: 1.5px solid var(--line); vertical-align: top; }
+  .item td:first-child { font-family: var(--font-mono); font-weight: 800; width: 66px; }
+  .item td:last-child { font-weight: 500; }
+  .req { position: absolute; left: 640px; width: 520px; height: 40px; display: flex; align-items: center; font-size: 16px; }
+  .req .n { width: 76px; font-weight: 900; }
+  .req .v { flex: 1; height: 40px; border: 2px solid var(--ink); background: #fff; display: flex; align-items: center; padding: 0 12px; font-weight: 500; }
+  .req.ng .v { background: var(--hot); border-color: var(--hot); color: #fff; font-weight: 900; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="card" style="left:0;top:0;width:600px;height:400px">
+    <div class="h">index.mjs ・ enforceRateLimit の抜粋</div>
+<pre>await ddb.updateItem({
+  Key: {
+    pk: `rl#feedback#${ipHash}`,
+    sk: String(bucket),  <span class="c">// 10 分ごとの番号</span>
+  },
+  UpdateExpression:
+    '<b>ADD n :one</b> SET #ttl = :ttl',
+  ConditionExpression:
+    '<b>attribute_not_exists(n) OR n &lt; :max</b>',
+});                      <span class="c">// :max は 3</span>
+<span class="c">// 条件が偽なら例外</span>
+<span class="c">//   ConditionalCheckFailedException</span>
+<span class="c">//   → 429 を返す</span></pre>
+  </div>
+  <div class="card" style="left:640px;top:0;width:520px">
+    <div class="h"><img src="../icons/AmazonDynamoDB.svg">DynamoDB の項目</div>
+    <table class="item">
+      <tr><td>pk</td><td>rl#feedback# と IP のハッシュ</td></tr>
+      <tr><td>sk</td><td>10 分ごとの番号</td></tr>
+      <tr><td>n</td><td>この 10 分の送信回数</td></tr>
+      <tr><td>ttl</td><td>古くなった項目は自動で削除</td></tr>
+    </table>
+  </div>
+  <div class="req" style="top:214px"><span class="n">1 回目</span><span class="v">n が無い → n = 1</span></div>
+  <div class="req" style="top:260px"><span class="n">2 回目</span><span class="v">1 &lt; 3 → n = 2</span></div>
+  <div class="req" style="top:306px"><span class="n">3 回目</span><span class="v">2 &lt; 3 → n = 3</span></div>
+  <div class="req ng" style="top:352px"><span class="n">4 回目</span><span class="v">3 &lt; 3 が偽 → 更新せず 429</span></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });
+</script>
+</body></html>

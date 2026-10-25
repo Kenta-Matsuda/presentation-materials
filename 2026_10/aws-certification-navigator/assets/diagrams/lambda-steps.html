@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 感想 1 件を受けたときの handler の処理の順序。infra/feedback/src/index.mjs の handler と handleFeedback の順に描く。
+     1〜4 の確認で失敗すれば、何も書き込まずにエラーを返す。6 の GitHub は 5 秒で打ち切り、失敗しても 7 の保存に進む -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1160px; height: 440px; }
+  .st { position: absolute; width: 245px; height: 118px; border: 3px solid var(--ink); background: #fff; padding: 8px 12px; }
+  .st.hot { border-color: var(--hot); border-width: 4px; }
+  .st.ink { background: var(--ink); color: #fff; }
+  .st i { font-style: normal; font-family: var(--font-mono); font-weight: 800; font-size: 15px; color: var(--hot); }
+  .st b { display: block; font-size: 20px; font-weight: 900; margin-top: 2px; }
+  .st span { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .st code { font-family: var(--font-mono); font-size: 13.5px; font-weight: 800; }
+  .st img { position: absolute; right: 10px; top: 10px; width: 34px; height: 34px; }
+  .gh { position: absolute; right: 10px; top: 12px; font-family: var(--font-mono); font-size: 13px; font-weight: 800; background: var(--ink); color: #fff; padding: 2px 6px; }
+  .rowl { position: absolute; left: 0; font-size: 16px; font-weight: 900; }
+  .rowl em { font-style: normal; color: var(--hot); }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="rowl" style="top:4px">確認する <em>・ 失敗したら何も書き込まず、エラーを返す</em></div>
+  <div class="st" data-self="1" id="s1" style="left:0;top:36px"><i>1</i><b>停止スイッチ</b><span><code>ACCEPT_SUBMISSIONS</code><br>が false なら 503</span></div>
+  <div class="st" data-self="1" id="s2" style="left:305px;top:36px"><i>2</i><b>送信元の確認</b><span>このサイト以外の<br>ページからなら 403</span></div>
+  <div class="st" data-self="1" id="s3" style="left:610px;top:36px"><i>3</i><b>入力の検査</b><span>空や長すぎる本文、<br>ボットの送信などは 400</span></div>
+  <div class="st" data-self="1" id="s4" style="left:915px;top:36px"><img src="../icons/AmazonDynamoDB.svg"><i>4</i><b>回数の制限</b><span>同じ IP から多すぎれば 429</span></div>
+
+  <div class="rowl" style="top:242px">書き込む</div>
+  <div class="st" data-self="1" id="s5" style="left:0;top:274px"><img src="../icons/AmazonSimpleStorageService.svg"><i>5</i><b>画像の保存</b><span>添付があるときだけ<br>S3 に保存</span></div>
+  <div class="st hot" data-self="1" id="s6" style="left:305px;top:274px"><span class="gh">GitHub</span><i>6</i><b>Issue の作成</b><span>5 秒で打ち切る。<br>失敗しても次へ進む</span></div>
+  <div class="st" data-self="1" id="s7" style="left:610px;top:274px"><img src="../icons/AmazonDynamoDB.svg"><i>7</i><b>感想の保存</b><span>Issue の番号と一緒に<br>DynamoDB に保存</span></div>
+  <div class="st ink" data-self="1" id="s8" style="left:915px;top:274px"><i>8</i><b>応答を返す</b><span>201 と Issue の URL</span></div>
+
+  <div id="pA" data-self="1" style="position:absolute;left:1037px;top:206px;width:1px;height:1px"></div>
+  <div id="pB" data-self="1" style="position:absolute;left:122px;top:206px;width:1px;height:1px"></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#s1', '#s2', {}); wire('#s2', '#s3', {}); wire('#s3', '#s4', {});
+  wire('#s4', '#pA', {from: 'b', to: 't', noarrow: true});
+  wire('#pA', '#pB', {from: 'l', to: 'r', noarrow: true});
+  wire('#pB', '#s5', {from: 'b', to: 't'});
+  wire('#s5', '#s6', {}); wire('#s6', '#s7', {}); wire('#s7', '#s8', {});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

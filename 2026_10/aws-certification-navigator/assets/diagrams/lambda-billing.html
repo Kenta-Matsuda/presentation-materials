@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- Lambda の課金。料金 = リクエスト数 + 実行時間 × メモリ（GB 秒）。無料枠は毎月 100 万リクエストと 40 万 GB 秒（AWS Lambda の料金のページ）。
+     この関数は MemorySize 256 MB・Timeout 10 秒（template.yaml）。40 万 GB 秒 ÷ 0.25 GB = 月 160 万秒まで無料。
+     1 件の秒数は実測していないため、上限の Timeout 10 秒で見積もる。全件が 10 秒なら月 16 万件まで無料。
+     次の枚の月 30 万件が全件 10 秒なら 75 万 GB 秒、超過 35 万 GB 秒 × 0.0000133334 ドル = 約 4.67 ドル（arm・東京） -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1160px; height: 392px; }
+  .t { position: absolute; border: 3px solid var(--ink); background: #fff; padding: 10px 16px; height: 112px; }
+  .t i { font-style: normal; font-size: 15px; color: var(--grey); font-weight: 700; display: block; }
+  .t b { display: block; font-size: 24px; font-weight: 900; margin-top: 2px; }
+  .t span { display: block; font-size: 15px; font-weight: 500; margin-top: 4px; }
+  .t.ink { background: var(--ink); color: #fff; }
+  .t.ink i { color: #bbb; }
+  /* 見出しの書体の = は横に潰れて - に見えるため、演算子は等幅の書体で描く */
+  .op { position: absolute; font-family: var(--font-mono); font-weight: 800; font-size: 44px; }
+  .t b .eq { display: inline; font-size: inherit; font-family: var(--font-mono); font-weight: 800; margin: 0 4px; }
+  .free { position: absolute; left: 0; top: 146px; width: 1160px; font-size: 16px; font-weight: 900; }
+  .free em { font-style: normal; color: var(--hot); }
+  .calc { position: absolute; top: 180px; height: 200px; border: 3px solid var(--ink); background: #fff; padding: 12px 16px; }
+  .calc i { font-style: normal; font-size: 15px; color: var(--grey); display: block; }
+  .calc b { display: block; font-family: var(--font-head); font-weight: 400; font-size: 34px; margin-top: 6px; }
+  .calc span { display: block; font-size: 15px; font-weight: 500; margin-top: 4px; line-height: 1.45; }
+  .calc.hot { background: var(--hot); border-color: var(--hot); color: #fff; }
+  .calc.hot i { color: #ffe1d3; }
+  .case { position: absolute; left: 640px; width: 520px; height: 94px; border: 3px solid var(--ink); background: #fff; padding: 8px 16px; }
+  .case i { font-style: normal; font-size: 15px; color: var(--grey); font-weight: 700; display: block; }
+  .case b { display: block; font-size: 24px; font-weight: 900; margin-top: 2px; }
+  .case span { display: block; font-size: 15px; font-weight: 500; }
+  .case.hot { border-color: var(--hot); }
+  .case.hot b { color: var(--hot); }
+</style>
+</head><body>
+<div id="fig">
+  <div class="t ink" style="left:0;top:0;width:220px"><i>Lambda の料金</i><b>月の合計</b><span>呼ばれた分だけ</span></div>
+  <div class="op" style="left:236px;top:28px">=</div>
+  <div class="t" style="left:290px;top:0;width:340px"><i>① 回数</i><b>リクエスト数</b><span>無料枠：毎月 100 万件</span></div>
+  <div class="op" style="left:648px;top:28px">+</div>
+  <div class="t" style="left:700px;top:0;width:460px"><i>② 量</i><b>メモリ GB <span class="eq">×</span> 実行秒 <span class="eq">=</span> GB 秒</b><span>無料枠：毎月 40 万 GB 秒</span></div>
+
+  <div class="free">この関数で計算する <em>・ template.yaml の MemorySize 256 MB と Timeout 10 秒</em></div>
+  <div class="calc hot" style="left:0;width:580px"><i>40 万 GB 秒 ÷ メモリ 0.25 GB</i><b>月 160 万秒</b><span>全件の実行時間の合計がこれ以内なら、② は無料。<br>1 件の秒数は処理によって変わり、上限は Timeout の 10 秒</span></div>
+  <div class="op" style="left:592px;top:250px">→</div>
+  <div class="case" style="top:180px"><i>全件が上限の 10 秒かかっても</i><b>月 16 万件までは無料</b><span>160 万秒 ÷ 10 秒</span></div>
+  <div class="case hot" style="top:286px"><i>次の枚の試算 ・ 月 30 万件が全件 10 秒かかる場合</i><b>35 万 GB 秒の超過 ・ 約 4.7 ドル</b><span>75 万 GB 秒 − 無料枠 40 万 GB 秒</span></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });
+</script>
+</body></html>

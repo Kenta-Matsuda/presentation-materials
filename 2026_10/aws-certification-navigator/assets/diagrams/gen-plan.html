@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- ② 出題計画。AI に全部の枠の一覧を 1 回で渡し、枠ごとに「問う中身・状況・誤答の方向」を返させる。プログラムが、問う中身が似た行を消す -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 290px; }
+  .hd { position: absolute; top: 0; font-size: 18px; font-weight: 900; border-bottom: 3px solid var(--ink); padding-bottom: 4px; }
+  .list { position: absolute; top: 44px; height: 162px; border: 2px solid var(--ink); background: #fff; font-size: 14px; }
+  .list div { padding: 5px 10px; border-top: 1px solid #e3dfd5; line-height: 1.3; white-space: nowrap; }
+  .list div:first-child { border-top: 0; }
+  .list b { font-family: var(--font-mono); color: var(--grey); margin-right: 6px; }
+  .list .x { color: #aaa69c; text-decoration: line-through; }
+  .list .x em { font-style: normal; color: var(--hot); text-decoration: none; display: inline-block; margin-left: 6px; font-weight: 900; }
+  .ai { position: absolute; left: 362px; top: 70px; width: 190px; height: 110px; background: var(--hot); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 19px; line-height: 1.3; }
+  .ai small { font-size: 14px; font-weight: 500; margin-top: 4px; }
+  .note { position: absolute; font-size: 15px; line-height: 1.45; font-weight: 500; color: #4a4843; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="hd" style="left:0;width:330px">AI への入力 ・ 全問の枠の一覧の例</div>
+  <div class="hd" style="left:584px;width:556px">AI の出力 ・ 枠ごとの計画の例</div>
+
+  <div class="list" id="in" style="left:0;width:330px">
+    <div><b>1</b>タスク 1.1 ・ 統制をどこに置くか</div>
+    <div><b>2</b>タスク 3.2 ・ 読み取り負荷を分散する</div>
+    <div><b>3</b>タスク 2.1 ・ 処理を疎結合にする</div>
+    <div><b>…</b></div>
+    <div><b>65</b>タスク 4.3 ・ 保存の費用を下げる</div>
+  </div>
+  <div class="note" style="left:0;top:220px;width:330px">各行には問い方・立場・業界も付与する。ネタの本文と正解の記号は渡さない</div>
+
+  <div class="ai" id="ai">1 回の呼び出しで<br>全体を計画<small>出題内容の重複を避けるよう指示</small></div>
+
+  <div class="list" id="out" style="left:584px;width:556px">
+    <div><b>1</b>出題内容：全体の禁止はルートの Deny で設定 ・ 状況 ・ 誤答の方針 3 つ</div>
+    <div><b>2</b>出題内容：読み取りをリードレプリカに分散 ・ 状況 ・ 誤答の方針 3 つ</div>
+    <div><b>3</b>出題内容：キューで処理を疎結合にする ・ 状況 ・ 誤答の方針 3 つ</div>
+    <div class="x"><b>…</b>出題内容：全体の禁止をルートで設定<em>1 と類似のため削除</em></div>
+    <div><b>65</b>出題内容：低頻度アクセスのデータを安価な層へ ・ 状況 ・ 誤答の方針 3 つ</div>
+  </div>
+  <div class="note" style="left:584px;top:220px;width:556px">出題内容が類似する行は、プログラムが削除する。削除した行の問題は、計画なしで枠のみに基づいて作成する</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#in', '#ai', {});
+  wire('#ai', '#out', {hot: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

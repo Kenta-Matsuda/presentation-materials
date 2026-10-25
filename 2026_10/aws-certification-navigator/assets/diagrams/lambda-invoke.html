@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- Lambda の呼び出し。Function URL への HTTPS リクエストを Lambda が event の JSON に変換して handler に渡し、handler の戻り値を HTTP の応答に変換して返す。
+     event の項目名と戻り値の形は infra/feedback/src/index.mjs と公式ドキュメント「Invoking Lambda function URLs」による。値は説明用の例 -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1160px; height: 400px; }
+  .card { position: absolute; border: 3px solid var(--ink); background: #fff; }
+  .card .h { background: var(--ink); color: #fff; font-size: 17px; font-weight: 900; padding: 6px 12px; }
+  .card.hot { border-color: var(--hot); }
+  .card.hot .h { background: var(--hot); }
+  .card pre { margin: 0; padding: 10px 12px; font-family: var(--font-mono); font-weight: 500; font-size: 14px; line-height: 1.5; white-space: pre; }
+  .card pre b { color: var(--hot); font-weight: 800; }
+  .fn { position: absolute; left: 618px; top: 109px; width: 150px; height: 120px; border: 3px solid var(--ink); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .fn img { width: 52px; height: 52px; }
+  .fn .t { font-family: var(--font-mono); font-weight: 800; font-size: 15px; margin-top: 6px; }
+  .fn .s { font-size: 14px; color: var(--grey); font-weight: 500; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="node" id="browser" style="left:0;top:141px;width:120px"><img src="../icons/Client.svg"><div class="t">ブラウザ</div><div class="s">感想を送信</div></div>
+  <div class="card" id="ev" style="left:160px;top:14px;width:420px;height:310px">
+    <div class="h">event ・ Lambda が作る入力</div>
+<pre>{
+  "<b>rawPath</b>": "/feedback",
+  "headers": {
+    "<b>origin</b>": "https://kenta-matsuda.github.io"
+  },
+  "requestContext": { "http": {
+    "<b>method</b>": "POST",
+    "<b>sourceIp</b>": "203.0.113.5" } },
+  "<b>body</b>": "{\"category\":\"bug_report\",
+            \"text\":\"…\"}"
+}</pre>
+  </div>
+  <div class="fn" id="fn" data-self="1"><img src="../icons/AWSLambda.svg"><div class="t">handler(event)</div><div class="s">index.mjs</div></div>
+  <div class="card hot" id="ret" style="left:808px;top:14px;width:352px;height:310px">
+    <div class="h">戻り値 ・ HTTP の応答になる</div>
+<pre>return {
+  <b>statusCode</b>: 201,
+  <b>headers</b>: {
+    "content-type":
+      "application/json"
+  },
+  <b>body</b>: JSON.stringify({
+    ok: true,
+    issueUrl: "…/issues/123"
+  })
+};</pre>
+  </div>
+  <div id="pA" data-self="1" style="position:absolute;left:984px;top:372px;width:1px;height:1px"></div>
+  <div id="pB" data-self="1" style="position:absolute;left:60px;top:372px;width:1px;height:1px"></div>
+  <div class="lbl" style="left:420px;top:360px;color:var(--hot)">HTTP 201 として、ブラウザに返る</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#browser', '#ev', {});
+  wire('#ev', '#fn', {});
+  wire('#fn', '#ret', {hot: true});
+  wire('#ret', '#pA', {from: 'b', to: 't', hot: true, noarrow: true});
+  wire('#pA', '#pB', {from: 'l', to: 'r', hot: true, noarrow: true});
+  wire('#pB', '#browser', {from: 't', to: 'b', hot: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- アクティブユーザー 1,000 人のときの AWS の月額の試算。実績ではなく仮定にもとづく計算。料金は東京リージョン（AWS の価格表 API、2026 年 9〜10 月版）。
+     仮定 1：1 人が月 300 問を解き、1 問ごとに 1 回 /events を送る（実際は 5 秒ごと・最大 50 件にまとめるので回数はこれより少ない）。
+       1 回の送信で DynamoDB に 3 件書く：回数の記録 1（UpdateItem）＋ 問題の生成と解答の記録 2。オンデマンドの書き込みは 100 万件あたり 0.715 ドル。
+       Lambda：30 万回は 100 万回の無料枠内。1 件の秒数は実測していないため、全件が Timeout の 10 秒かかる上限で見積もる：30 万 × 10 秒 × 0.25 GB = 75 万 GB 秒、超過 35 万 × 0.0000133334 = 約 4.67 ドル。
+     仮定 2：感想は月 100 件、すべてに上限の画像 3 枚 × 1.5 MB → 月 450 MB。画像は削除していないので 1 年で 5.4 GB。S3 標準は 0.025 ドル / GB 月、PUT は 1,000 件 0.0047 ドル。
+     DynamoDB の保存は 25 GB、CloudWatch Logs は 5 GB、CloudFront は 1 TB まで無料 -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1160px; height: 500px; }
+  .pre { position: absolute; left: 0; width: 1160px; height: 46px; border: 3px solid var(--ink); background: #fff; display: flex; align-items: center; padding: 0 18px; gap: 14px; font-size: 18px; font-weight: 900; }
+  .pre i { font-style: normal; font-size: 14px; color: var(--grey); font-weight: 700; width: 56px; }
+  .pre .a { font-family: var(--font-mono); font-weight: 800; font-size: 20px; color: var(--grey); }
+  .pre em { font-style: normal; color: var(--hot); }
+  table { position: absolute; left: 0; top: 116px; width: 1160px; border-collapse: collapse; font-size: 18px; }
+  th { text-align: left; font-size: 14px; color: var(--grey); font-weight: 700; padding: 0 14px 5px; border-bottom: 3px solid var(--ink); }
+  td { padding: 9px 14px; border-bottom: 1.5px solid var(--line); background: #fff; font-weight: 700; }
+  td small { display: block; font-size: 14px; font-weight: 500; color: var(--grey); margin-top: 2px; }
+  td.v { text-align: right; font-family: var(--font-mono); font-weight: 800; font-size: 21px; white-space: nowrap; }
+  tr.hot td { background: #fff1ea; }
+  tr.hot td.v { color: var(--hot); }
+  .sum { position: absolute; left: 0; top: 432px; width: 1160px; height: 68px; background: var(--hot); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
+  .sum b { font-size: 21px; font-weight: 900; }
+  .sum span { font-family: var(--font-mono); font-weight: 800; font-size: 32px; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="pre" style="top:0"><i>仮定 1</i>アクティブユーザー 1,000 人<span class="a">×</span>1 人が月 300 問を解く<span class="a">→</span><em>学習の記録の送信が月 30 万回</em></div>
+  <div class="pre" style="top:54px"><i>仮定 2</i>感想は月 100 件<span class="a">×</span>上限の画像 3 枚 ・ 各 1.5 MB<span class="a">→</span><em>画像が月 450 MB 増える</em></div>
+  <table>
+    <tr><th style="width:290px">サービス</th><th style="width:250px">使う量</th><th>計算</th><th style="text-align:right">月額</th></tr>
+    <tr class="hot"><td>Lambda</td><td>30 万回 × 最大 10 秒</td><td>回数は無料枠内。GB 秒は 35 万の超過<small>全件がタイムアウトの 10 秒かかる場合</small></td><td class="v">最大 約 4.7 ドル</td></tr>
+    <tr class="hot"><td>DynamoDB の書き込み</td><td>90 万件<small>1 回の送信で 3 件</small></td><td>100 万件あたり 0.715 ドル<small>オンデマンドの書き込みに無料枠は無い</small></td><td class="v">約 0.64 ドル</td></tr>
+    <tr class="hot"><td>S3 の画像の保存</td><td>1 年後に 5.4 GB<small>画像は削除していない</small></td><td>1 GB あたり月 0.025 ドル</td><td class="v">約 0.14 ドル</td></tr>
+    <tr><td>DynamoDB の保存・ログ・<br>画像の配信</td><td>少量</td><td>どれも無料枠内<small>25 GB ・ 5 GB ・ 1 TB まで</small></td><td class="v">0 ドル</td></tr>
+  </table>
+  <div class="sum"><b>合計 ・ 1 年後の月額の上限</b><span>最大 月 約 5.5 ドル</span></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });
+</script>
+</body></html>

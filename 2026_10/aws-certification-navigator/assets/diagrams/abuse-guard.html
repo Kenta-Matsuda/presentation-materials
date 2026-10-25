@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 悪用の対策。誰でも呼べる Lambda の URL に届いた送信を、Lambda が 4 つの確認に通し、どれかに当たれば拒否する。通ったものだけを DynamoDB に保存する -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 330px; }
+  .gate { position: absolute; top: 80px; width: 170px; height: 120px; border: 3px solid var(--ink); background: #fff; padding: 10px 12px; }
+  .gate b { display: block; font-size: 19px; font-weight: 900; }
+  .gate span { display: block; margin-top: 6px; font-size: 15px; font-weight: 500; line-height: 1.35; color: #4a4843; }
+  .deny { position: absolute; left: 190px; top: 268px; width: 725px; height: 46px; background: var(--hot); color: #fff; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="node" id="browser" style="left:0;top:112px"><img src="../icons/Client.svg"><div class="t">送信</div><div class="s">誰でも呼べる URL</div></div>
+  <div class="group dashed" style="left:170px;top:30px;width:765px;height:200px">
+    <div class="gl" style="background:var(--bone);padding:0 8px 0 2px"><img src="../icons/AWSLambda.svg">Lambda の中で確認</div>
+  </div>
+  <div class="gate" id="g1" style="left:190px"><b>送信元の確認</b><span>他のサイトのページから</span></div>
+  <div class="gate" id="g2" style="left:375px"><b>ボットの判定</b><span>見えない入力欄に値がある。表示から 2 秒未満</span></div>
+  <div class="gate" id="g3" style="left:560px"><b>量の上限</b><span>文字数・リンク・画像が多すぎる</span></div>
+  <div class="gate" id="g4" style="left:745px"><b>回数の制限</b><span>同じ IP から短時間に多数</span></div>
+  <div class="node" id="ddb" style="left:985px;top:112px;width:160px"><img src="../icons/AmazonDynamoDB.svg"><div class="t">DynamoDB</div><div class="s">通った送信だけ保存</div></div>
+  <div id="d1" data-self="1" style="position:absolute;left:275px;top:268px;width:1px;height:1px"></div><div id="d2" data-self="1" style="position:absolute;left:460px;top:268px;width:1px;height:1px"></div><div id="d3" data-self="1" style="position:absolute;left:645px;top:268px;width:1px;height:1px"></div><div id="d4" data-self="1" style="position:absolute;left:830px;top:268px;width:1px;height:1px"></div>
+  <div class="deny" id="deny">どれかに当たれば拒否</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#browser', '#g1', {});
+  wire('#g1', '#g2', {}); wire('#g2', '#g3', {}); wire('#g3', '#g4', {});
+  wire('#g4', '#ddb', {});
+  for (const i of [1, 2, 3, 4]) wire('#g' + i, '#d' + i, {from: 'b', to: 't', hot: true, dash: true});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

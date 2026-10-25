@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- AI 検索の内部の動き ①②。「分析用のAIサービス」で実際に実行した記録（2026-10-25、gemini-3.1-flash-lite、サイトの js/ui.js と js/resourceSearch.js と同じ処理）。
+     ① expandQueryToAwsKeywords：AI に渡すのは、毎回同じ指示（systemPrompt）と「Query: 学習者の言葉」の 2 つだけ。サイトの資料も検索結果も渡さず、ツールも使わない。
+        AI は学習済みの知識だけで答えを想像し、サービス名を最大 8 語、カンマ区切りで返す。
+     ② augmentTermsWithCatalog：試験ガイドの知識の項目から作った用語の一覧（1,338 語）のうち、① の語を含む用語を足す。全体は 24 語で打ち切る。
+     ② の語は代表だけを描き、Amazon・AWS を省く -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1160px; height: 466px; }
+  .card { position: absolute; left: 0; width: 1160px; border: 3px solid var(--ink); background: #fff; }
+  .card .h { background: var(--ink); color: #fff; font-size: 20px; font-weight: 900; padding: 5px 14px; }
+  .card.hot { border-color: var(--hot); }
+  .card.hot .h { background: var(--hot); }
+  .row { display: grid; grid-template-columns: 1fr 50px 400px; padding: 10px 14px; align-items: start; }
+  .lab { font-size: 17px; color: var(--grey); font-weight: 700; margin: 0 0 4px; }
+  .msg { border: 2px solid var(--ink); padding: 6px 12px; margin-bottom: 8px; }
+  .msg .k { font-size: 16px; font-weight: 900; color: var(--grey); display: block; }
+  .msg .t { font-size: 18px; font-weight: 500; line-height: 1.45; }
+  .msg .t.mono { font-family: var(--font-mono); font-weight: 800; }
+  .arr { font-family: var(--font-mono); font-weight: 800; font-size: 40px; text-align: center; margin-top: 60px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { font-size: 18px; font-weight: 700; border: 2px solid var(--ink); padding: 1px 8px; background: #fff; }
+  .chips span.ai { background: var(--hot); border-color: var(--hot); color: #fff; }
+  .chips span.orig { background: var(--ink); color: #fff; }
+  .key { font-size: 18px; font-weight: 900; color: var(--hot); margin-top: 2px; }
+  .b2 { padding: 10px 14px; }
+  .sum { font-size: 18px; font-weight: 900; margin-top: 10px; }
+  .sum em { font-style: normal; color: var(--hot); }
+</style>
+</head><body>
+<div id="fig">
+  <div class="card hot" style="top:0;height:302px">
+    <div class="h">① 想像する ・ AI を呼ぶ 1 回目</div>
+    <div class="row">
+      <div>
+        <div class="lab">AI への入力 ・ この 2 つだけ</div>
+        <div class="msg"><span class="k">指示 ・ 毎回同じ文を和訳して要約</span><span class="t">学習者の言葉に答える資料を想像し、そこに出てくる AWS のサービス名を最大 8 語、カンマ区切りで出力する。実在しないサービスは挙げない</span></div>
+        <div class="msg"><span class="k">学習者の言葉</span><span class="t mono">Query: 分析用のAIサービス</span></div>
+        <div class="key">サイトの資料は渡さない。AI は学習済みの知識だけで想像する</div>
+      </div>
+      <div class="arr">→</div>
+      <div>
+        <div class="lab">AI の出力</div>
+        <div class="chips"><span class="ai">SageMaker</span><span class="ai">Bedrock</span><span class="ai">Comprehend</span><span class="ai">Rekognition</span><span class="ai">Forecast</span><span class="ai">Personalize</span><span class="ai">Kendra</span><span class="ai">Glue</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="top:314px;height:152px">
+    <div class="h">② 語を補う ・ プログラム</div>
+    <div class="b2">
+      <div class="lab">試験ガイドの用語 1,338 語のうち、① の語を含むものを足す</div>
+      <div class="chips"><span>SageMaker AI</span><span>SageMaker JumpStart</span><span>Bedrock AgentCore</span><span>Bedrock ナレッジベース</span><span>Bedrock のガードレール</span><span>ほか 10 語</span></div>
+      <div class="sum">元の言葉 1 ＋ ① の 8 ＋ 用語から 15 ＝ <em>検索に使う語 24 語</em></div>
+    </div>
+  </div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });
+</script>
+</body></html>

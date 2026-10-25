@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 実行環境の再利用。左は index.mjs を説明用に短くしたコード（実際は cachedHandler に SDK のクライアントをまとめ、tokenPromise にトークンを残す）。
+     handler の外は環境の起動時（Init）に 1 回だけ動き、handler は呼び出しのたびに動く。
+     仕様は公式ドキュメント「Lambda 実行環境のライフサイクル」による：処理後も環境を一定時間保持する（時間は非公開）。
+     呼ばれ続けても数時間ごとに作り直す。事前に起動済みの環境を保つには Provisioned Concurrency（有料）を使う -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1160px; height: 446px; }
+  .card { position: absolute; border: 3px solid var(--ink); background: #fff; }
+  .card .h { background: var(--ink); color: #fff; font-size: 16px; font-weight: 900; padding: 6px 12px; }
+  .card pre { margin: 0; padding: 8px 12px; font-family: var(--font-mono); font-weight: 500; font-size: 14.5px; line-height: 1.55; white-space: pre; }
+  .card pre .c { color: #8a877f; }
+  .zone { display: block; margin: 0 -12px; padding: 0 12px; }
+  .zone.out { background: #fff1ea; }
+  .zone.out b { color: var(--hot); font-weight: 800; }
+  .row { position: absolute; left: 580px; width: 580px; height: 62px; border: 2px solid var(--ink); background: #fff; display: flex; align-items: center; font-size: 15px; font-weight: 500; }
+  .row .k { width: 132px; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-left: 12px; font-weight: 900; font-size: 16px; border-right: 2px solid var(--ink); }
+  .row .k small { font-size: 13px; font-weight: 700; color: var(--grey); }
+  .row .v { padding: 0 12px; line-height: 1.4; }
+  .row .v em { font-style: normal; color: var(--hot); font-weight: 900; }
+  .row.warm { border-color: var(--hot); border-width: 3px; }
+  .row.warm .k { background: var(--hot); color: #fff; border-color: var(--hot); }
+  .row.warm .k small { color: #ffe1d3; }
+  .row.gone { border-style: dashed; color: var(--grey); background: transparent; height: 40px; }
+  .row.gone .v { padding-left: 144px; }
+  .spec { position: absolute; left: 0; top: 328px; width: 1160px; height: 118px; background: var(--ink); color: #fff; padding: 10px 18px; }
+  .spec b { display: block; font-size: 16px; font-weight: 900; color: var(--hot); }
+  .spec ul { margin: 6px 0 0; padding-left: 20px; font-size: 15.5px; font-weight: 500; line-height: 1.55; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="card" style="left:0;top:0;width:550px;height:310px">
+    <div class="h">index.mjs を説明用に短くしたもの</div>
+<pre><span class="zone out"><span class="c">// handler の外：環境の起動時に 1 回だけ動く</span>
+<b>const ddb = new DynamoDBClient();</b>
+<b>let token = null;</b></span><span class="zone"><span class="c">// handler の中：呼び出しのたびに動く</span>
+export async function handler(event) {
+  if (!token) {
+    token = await getFromSSM();  <span class="c">// 1 件目だけ</span>
+  }
+  await ddb.send(...);
+  return { statusCode: 201 };
+}</span></pre>
+  </div>
+
+  <div class="row" style="top:0"><span class="k">1 件目<small>コールドスタート</small></span><span class="v">環境を作り、handler の外を実行してから<br>handler を実行。トークンを SSM から取得</span></div>
+  <div class="row warm" style="top:72px"><span class="k">2 件目<small>ウォームスタート</small></span><span class="v"><em>handler だけを実行</em>。ddb と token は<br>前の呼び出しの値が残っている</span></div>
+  <div class="row gone" style="top:144px"><span class="v">しばらく呼ばれないと、環境は破棄される</span></div>
+  <div class="row" style="top:194px"><span class="k">3 件目<small>コールドスタート</small></span><span class="v">新しい環境で、handler の外から<br>もう一度実行する</span></div>
+
+  <div class="spec"><b>環境が残る時間の仕様 ・ 公式ドキュメントより</b>
+    <ul>
+      <li>処理の後、環境を一定時間保持する。時間は公開されておらず、設定もできない</li>
+      <li>呼ばれ続けていても、更新や保守のために数時間ごとに作り直される</li>
+      <li>起動済みの環境を常に用意したいときは、有料の Provisioned Concurrency を使う</li>
+    </ul>
+  </div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });
+</script>
+</body></html>

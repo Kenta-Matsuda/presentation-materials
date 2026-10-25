@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 解決後の問題生成パイプライン。決まったルールで決められることはプログラム、AI は計画・作問・査読だけ -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 420px; }
+  .lane { position: absolute; left: 0; width: 1140px; height: 118px; border-top: 2px solid var(--line); }
+  .lane .tag { left: 0; top: -2px; }
+  .box { font-size: 19px; }
+  .box small { font-size: 14px; margin-top: 3px; }
+  .n { font-family: var(--font-mono); font-size: 14px; margin-bottom: 2px; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="box col" id="card" style="left:240px;top:0;width:440px;height:72px;border-style:dashed">出題のネタ（あらかじめ整理する）<small>公式ドキュメントと構築事例ブログから作り、人がレビュー</small></div>
+
+  <div class="lane" style="top:110px"><span class="tag">プログラム</span></div>
+  <div class="lane" style="top:270px"><span class="tag hot">AI</span></div>
+
+  <div class="box ink col" id="s1" style="left:90px;top:140px;width:180px;height:96px"><span class="n">1 設計</span>範囲と問題数<small style="color:#ddd">正解の位置も決める</small></div>
+  <div class="box hot col" id="s2" style="left:290px;top:300px;width:160px;height:96px"><span class="n">2 出題計画</span>全体を 1 回で<small>問う中身を重ねない</small></div>
+  <div class="box hot col" id="s3" style="left:470px;top:300px;width:160px;height:96px"><span class="n">3 作問</span>1 問ずつ<small>計画と使用済みを渡す</small></div>
+  <div class="box ink col" id="s4" style="left:650px;top:140px;width:160px;height:96px"><span class="n">4 検査</span>形と正解の位置<small style="color:#ddd">似た問題がないか</small></div>
+  <div class="box hot col" id="s5" style="left:830px;top:300px;width:160px;height:96px"><span class="n">5 査読</span>正しいか・<br>答えは 1 つか<small>だめなら 1 回だけ直す</small></div>
+  <div class="box ink col" id="s6" style="left:980px;top:140px;width:160px;height:96px"><span class="n">6 仕上げ</span>並べ替えて<br>出題する</div>
+<div class="tag" style="left:0;top:0;font-size:18px;padding:5px 12px;background:var(--hot)">AFTER 改善後</div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#s1', '#s2', {from: 'b', to: 'l', elbow: 'v'});
+  wire('#s2', '#s3');
+  wire('#s3', '#s4', {from: 'r', to: 'b', elbow: 'h'});
+  wire('#s4', '#s5', {from: 'r', to: 't', elbow: 'h'});
+  wire('#s5', '#s6', {from: 'r', to: 'b', elbow: 'h'});
+  wire('#card', '#s2', {from: 'b', to: 't', dash: true, elbow: 'vh'});
+  wire('#card', '#s3', {from: 'b', to: 't', dash: true, elbow: 'vh'});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

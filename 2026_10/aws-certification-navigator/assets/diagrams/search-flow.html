@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 付録の AI 検索の流れ図。AI に答えの文書を想像させてサービス名を挙げさせ（HyDE）、プログラムが検索して候補を絞り、AI が候補の中から選ぶ。
+     細かい数字と実例は A2・A3 に回し、ここでは段の名前と役割だけを大きな文字で描く -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1160px; height: 480px; }
+  .lane { position: absolute; left: 0; width: 1160px; border-top: 2px solid var(--line); }
+  .lane .tag { left: 0; top: -2px; font-size: 16px; }
+  .box { width: 200px; height: 146px; flex-direction: column; justify-content: center; padding: 8px 12px; font-size: 22px; line-height: 1.3; }
+  /* 段の番号は、本文より大きい丸の印にして遠くからも読めるようにする */
+  .box i { font-style: normal; font-family: var(--font-mono); font-weight: 800; font-size: 20px; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .box.hot i { background: #fff; color: var(--hot); }
+  .box.ink i { display: none; }
+  .box small { font-size: 16px; margin-top: 6px; line-height: 1.4; font-weight: 500; }
+  .box.hot small { color: #fff; }
+  .box.ink small { color: #ddd; }
+  .out { position: absolute; left: 0; top: 384px; width: 1160px; height: 96px; border: 3px solid var(--ink); background: #fff; display: grid; grid-template-columns: 170px 1fr 1fr; align-items: center; }
+  .out .k { font-weight: 900; font-size: 18px; background: var(--ink); color: #fff; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.35; }
+  .out div { padding: 0 18px; font-size: 20px; line-height: 1.4; font-weight: 900; }
+  .out div b { font-family: var(--font-mono); color: var(--hot); margin-right: 6px; }
+  .out div small { display: block; font-size: 16px; font-weight: 500; color: #4a4843; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+  <div class="lane" style="top:0;height:180px"><span class="tag hot">AI</span></div>
+  <div class="lane" style="top:192px;height:176px"><span class="tag">プログラム</span></div>
+
+  <div class="box ink" id="in" data-self="1" style="left:0;top:222px;height:124px">学習者の言葉<small>サービス名を<br>知らなくてよい</small></div>
+  <div class="box hot" id="s1" style="left:240px;top:22px"><i>1</i>想像する<small>答えに出てきそうな<br>サービス名を挙げる</small></div>
+  <div class="box" id="s2" style="left:240px;top:212px"><i>2</i>語を補う<small>試験ガイドの<br>用語を足す</small></div>
+  <div class="box" id="s3" style="left:480px;top:212px"><i>3</i>検索する<small>語ごとに検索して<br>結果を重ねる</small></div>
+  <div class="box" id="s4" style="left:720px;top:212px"><i>4</i>絞る<small>点数の高い<br>40 件を選ぶ</small></div>
+  <div class="box hot" id="s5" style="left:960px;top:22px"><i>5</i>選ぶ<small>40 件の中から<br>おすすめを選ぶ</small></div>
+
+  <div class="out"><span class="k">検索結果の<br>画面に出るもの</span><div><b>5</b>AI のおすすめの文章<small>API キーが無いときは出ない</small></div><div><b>3</b>見つかった資料の一覧<small>最大 200 件 ・ サイトに載っている資料だけ</small></div></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#in', '#s1', {from: 't', to: 'l', elbow: 'v', hot: true});
+  wire('#s1', '#s2', {from: 'b', to: 't', hot: true});
+  wire('#s2', '#s3', {});
+  wire('#s3', '#s4', {});
+  wire('#s4', '#s5', {from: 'r', to: 'b', elbow: 'h'});
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- サービス全体の構成図。サイト本体は GitHub Pages、AI はブラウザから直接、AWS は感想・評価・学習の記録を受け取って保存するだけ。矢印がまっすぐになるよう、箱の中心の高さをそろえる -->
+<link rel="stylesheet" href="diagram.css">
+<script src="wires.js"></script>
+<style>
+  #fig { width: 1140px; height: 420px; }
+  .browser { position: absolute; left: 330px; top: 120px; width: 340px; height: 200px; border: 3px solid var(--ink); background: #fff; }
+  .browser .bar { height: 30px; background: var(--ink); color: #fff; font-family: var(--font-mono); font-size: 14px; display: flex; align-items: center; padding: 0 10px; gap: 6px; }
+  .browser .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--grey); display: inline-block; }
+  .store { position: absolute; left: 16px; right: 16px; border: 2px dashed var(--grey); padding: 6px 10px; font-size: 16px; line-height: 1.35; background: var(--bone); }
+  .store b { display: block; font-size: 17px; }
+  .store small { font-weight: 500; color: #5c5a54; font-size: 14px; }
+  .cost { position: absolute; font-family: var(--font-mono); font-weight: 800; font-size: 13px; letter-spacing: .04em; padding: 2px 8px; background: var(--hot); color: #fff; }
+</style>
+</head><body>
+<div id="fig">
+  <svg id="wires"></svg>
+
+  <!-- 左：GitHub Pages -->
+  <div class="box ink col" id="pages" style="left:0;top:172px;width:200px;height:96px">GitHub Pages<small>HTML・JS・試験データ</small></div>
+  <div class="cost" style="left:0;top:274px">配信費 0 円</div>
+
+  <!-- 中央：利用者のブラウザ -->
+  <div class="node" id="user" style="left:436px;top:0"><img src="../icons/Users.svg"><div class="t">学習者</div></div>
+  <div class="browser" id="browser" data-self="1">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;学習者のブラウザ</div>
+    <div class="store" style="top:44px"><b>画面表示と問題生成の処理</b><small>サーバを持たず、ブラウザの中で動く</small></div>
+    <div class="store" style="top:116px"><b>XP・解答履歴・設定・API キー</b><small>ブラウザ内に保存。運営には送信しない</small></div>
+  </div>
+
+  <!-- 右上：AI -->
+  <div class="box hot col" id="ai" style="left:860px;top:100px;width:280px;height:96px">Gemini ／ OpenAI の API<small>学習者自身の API キーで呼び出す</small></div>
+  <div class="cost" style="left:860px;top:202px">AI の利用料は運営負担なし</div>
+
+  <!-- 右下：AWS -->
+  <div class="group cloud" style="left:860px;top:236px;width:280px;height:184px">
+    <div class="gl"><img src="../icons/AWSCloudlogo.svg">AWS Cloud</div>
+  </div>
+  <div class="node" id="lambda" style="left:880px;top:278px"><img src="../icons/AWSLambda.svg"><div class="t">Lambda</div><div class="s">受信</div></div>
+  <div class="node" id="ddb" style="left:1006px;top:278px"><img src="../icons/AmazonDynamoDB.svg"><div class="t">DynamoDB</div><div class="s">保存</div></div>
+  <div class="lbl" style="left:872px;top:386px">感想・評価・解答のログ</div>
+  <div id="p1" data-self="1" style="position:absolute;left:670px;top:148px;width:1px;height:1px"></div>
+  <div id="p2" data-self="1" style="position:absolute;left:670px;top:306px;width:1px;height:1px"></div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready;
+  wire('#pages', '#browser', {});
+  wire('#user', '#browser', {from: 'b', to: 't'});
+  wire('#p1', '#ai', {hot: true, both: true});
+  wire('#p2', '#lambda', {});
+  wire('#lambda', '#ddb');
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

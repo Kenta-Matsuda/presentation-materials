@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 出題のネタの 3 種類。試験ごとに問われる観点が違うため、ネタの形を変えている（js/cards.js の case・framework・concept）。
+     試験との対応は js/data/cards/*.js の kind を数えた結果：case は AIP・ANS・DEA・DOP・DVA・MLA・SAA・SAP・SCS・SOA の 10 試験、
+     framework は AIB（AIF と CLF にも少しある）、concept は AIF と CLF。例はそれぞれ実データから 1 つずつ。誤答の素材になる欄をオレンジで示す -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1140px; height: 390px; }
+  .card { position: absolute; top: 0; width: 366px; height: 390px; border: 3px solid var(--ink); background: #fff; }
+  .card .k { background: var(--ink); color: #fff; padding: 8px 14px; font-size: 21px; font-weight: 900; }
+  .card .k small { display: block; font-size: 15px; font-weight: 700; color: #ffb48f; margin-top: 2px; }
+  .card .ex { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 14px 8px; border-bottom: 1.5px solid var(--line); min-height: 76px; align-content: flex-start; }
+  .card .ex i { width: 100%; font-style: normal; font-size: 13px; color: var(--grey); font-weight: 700; }
+  .card .ex span { font-family: var(--font-mono); font-size: 13px; font-weight: 800; border: 1.5px solid var(--ink); padding: 1px 6px; }
+  .card dl { margin: 0; padding: 4px 14px; }
+  .card .exl { font-size: 13px; color: var(--grey); font-weight: 700; margin-top: 8px; }
+  .card dt { font-size: 13px; color: var(--grey); margin-top: 6px; }
+  .card dd { margin: 0; font-size: 15px; line-height: 1.4; }
+  .card dd.ng { color: var(--hot); }
+  .card dt.ng { color: var(--hot); font-weight: 900; }
+  .card dd.ng::before { content: '✕ '; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="card" style="left:0">
+    <div class="k">ケースカード<small>問われる観点：要件に合う構成の判断</small></div>
+    <div class="ex"><i>使う試験 ・ 10 試験</i><span>SAA</span><span>SAP</span><span>DVA</span><span>SOA</span><span>DOP</span><span>ANS</span><span>SCS</span><span>DEA</span><span>MLA</span><span>AIP</span></div>
+    <dl>
+      <div class="exl">例 ・ SAA-C03 の SCP の事例</div>
+      <dt>判断の場面</dt><dd>統制をルート・OU・アカウントのどこに置くか</dd>
+      <dt>採用した案</dt><dd>組織全体で禁止する操作は、ルートに Deny として設定する</dd>
+      <dt class="ng">採用しなかった案 → 誤答の素材</dt><dd class="ng">ルートに Allow を設定すれば、下位の階層にも許可が継承される</dd>
+    </dl>
+  </div>
+  <div class="card" style="left:387px">
+    <div class="k">フレームワークの表<small>問われる観点：AI 活用のビジネス判断</small></div>
+    <div class="ex"><i>主な試験</i><span>AIB</span></div>
+    <dl>
+      <div class="exl">例 ・ AIB-C01 の AWS CAF for AI</div>
+      <dt>マス</dt><dd>人材 × 立ち上げ期：AI の CoE の位置づけ</dd>
+      <dt>要点</dt><dd>CoE の報告先は、AI 戦略に責任を負う経営層とする</dd>
+      <dt class="ng">よくある誤解 → 誤答の素材</dt><dd class="ng">CoE は IT 部門の配下に置けばよい</dd>
+    </dl>
+  </div>
+  <div class="card" style="left:774px">
+    <div class="k">用語カード<small>問われる観点：用語とサービスの理解</small></div>
+    <div class="ex"><i>使う試験</i><span>CLF</span><span>AIF</span></div>
+    <dl>
+      <div class="exl">例 ・ CLF-C02 の AWS CloudTrail</div>
+      <dt>定義</dt><dd>ユーザー・ロール・AWS のサービスが行った操作を、イベントとして記録する</dd>
+      <dt class="ng">取り違えやすいもの → 誤答の素材</dt><dd class="ng">Amazon CloudWatch：性能や状態の監視</dd><dd class="ng">AWS Config：リソースの構成の変化の記録</dd>
+    </dl>
+  </div>
+</div>
+<script>window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });</script>
+</body></html>

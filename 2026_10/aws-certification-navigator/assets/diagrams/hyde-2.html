@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- AI 検索の内部の動き ③④⑤。hyde-1 の続き。2026-10-25 に実行した記録。
+     ③ searchResourcesMulti：24 語それぞれで通常の検索をし、重複を除いて重ねる（305 件 → 表示は上限 200 件）。語ごとの件数は Bedrock 154、SageMaker 105、SageMaker AI 88、Glue 39 など。元の言葉は 0 件。
+     ④ selectAiCandidates：24 語の単語ごとに、タイトルにあれば +3、URL +2、その他 +1、おすすめ +1 で採点し、上位 40 件を AI に渡す。
+       Bedrock を含む語が多いため、上位 40 件はすべて Bedrock の資料で、SageMaker の資料は入らなかった。
+     ⑤ AI に渡すのは、指示と学習者の言葉と 40 件の一覧（タイトル | 場所 | URL）。一覧の中からだけ選ぶよう指示する。
+       2 件目のタイトルは一覧の「カスタム出力」を「カスタマイズ出力」と書き換えていた（付録の安全策と限界の枚で扱う） -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1160px; height: 384px; }
+  .st { position: absolute; top: 0; height: 384px; border: 3px solid var(--ink); background: #fff; }
+  .st .h { background: var(--ink); color: #fff; font-size: 20px; font-weight: 900; padding: 5px 14px; }
+  .st .b { padding: 12px 16px; }
+  .st i { font-style: normal; font-size: 17px; color: var(--grey); font-weight: 700; display: block; line-height: 1.45; }
+  .st b { display: block; font-family: var(--font-head); font-weight: 400; font-size: 44px; margin: 14px 0 10px; }
+  .st span { display: block; font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .st.hot { border-color: var(--hot); }
+  .st.hot .h { background: var(--hot); }
+  .st.hot b { color: var(--hot); }
+  .st ol { margin: 0; padding-left: 24px; font-size: 18px; font-weight: 500; line-height: 1.45; }
+  .st ol li { margin-bottom: 8px; }
+  .op { position: absolute; top: 168px; width: 40px; text-align: center; font-family: var(--font-mono); font-weight: 800; font-size: 40px; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="st" style="left:0;width:300px">
+    <div class="h">③ 検索する</div>
+    <div class="b"><i>24 語のそれぞれで通常の検索をし、重複を除く</i><b>305 件</b><span>Bedrock で 154 件<br>SageMaker で 105 件<br>元の言葉では 0 件</span></div>
+  </div>
+  <div class="op" style="left:300px">→</div>
+  <div class="st" style="left:340px;width:300px">
+    <div class="h">④ 絞る</div>
+    <div class="b"><i>語がタイトルにある資料ほど高い点を付ける</i><b>40 件</b><span>すべて Bedrock の資料になった</span></div>
+  </div>
+  <div class="op" style="left:640px">→</div>
+  <div class="st hot" style="left:680px;width:480px">
+    <div class="h">⑤ 選ぶ ・ AI を呼ぶ 2 回目</div>
+    <div class="b"><i>AI への入力：指示と学習者の言葉と、40 件のタイトル・URL の一覧。一覧の中からだけ選ばせる</i><b>おすすめ 3 件</b>
+      <ol>
+        <li>Amazon Bedrock Data Automation でマルチモーダル生成 AI をシンプルにする</li>
+        <li>カスタマイズ出力とブループリント</li>
+        <li>Amazon Bedrock ナレッジベースが高度なパース、チャンキング…をサポート</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<script>
+window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });
+</script>
+</body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<!-- 改善前の 2 つの課題。左：正解の記号が B に偏る（発表者が見た傾向を描いたイメージ）、右：同じ正解の問題が何度も出る。下に、それぞれの原因 -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #fig { width: 1140px; height: 360px; }
+  .panel { position: absolute; top: 0; width: 550px; height: 250px; border: 3px solid var(--ink); background: #fff; padding: 14px 18px; }
+  .panel h3 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+  .panel .no { display: inline-block; background: var(--ink); color: #fff; font-family: var(--font-mono); font-size: 16px; padding: 2px 8px; margin-right: 8px; vertical-align: 3px; }
+  .bars { position: absolute; left: 40px; bottom: 18px; display: flex; gap: 34px; align-items: flex-end; height: 150px; }
+  .bar { width: 70px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar i { display: block; width: 100%; background: #c9c5ba; }
+  .bar.hot i { background: var(--hot); }
+  .bar span { font-family: var(--font-mono); font-weight: 800; font-size: 20px; margin-top: 4px; }
+  .img { position: absolute; right: 18px; top: 16px; font-size: 14px; color: var(--grey); font-weight: 700; }
+  .q { position: absolute; left: 28px; width: 494px; height: 40px; border: 2px solid var(--ink); background: #fff; display: flex; align-items: center; padding: 0 12px; font-size: 16px; gap: 10px; }
+  .q b { font-family: var(--font-mono); font-size: 14px; color: var(--grey); }
+  .q em { font-style: normal; margin-left: auto; color: var(--hot); font-weight: 900; }
+  .cause { position: absolute; top: 270px; width: 550px; height: 90px; border: 2px dashed var(--grey); padding: 10px 16px; font-size: 18px; line-height: 1.45; }
+  .cause b { color: var(--grey); font-size: 15px; display: block; }
+</style>
+</head><body>
+<div id="fig">
+  <div class="panel" style="left:0">
+    <h3><span class="no">1</span>正解の記号が B に偏る</h3>
+    <span class="img">イメージ</span>
+    <div class="bars">
+      <div class="bar"><i style="height:16px"></i><span>A</span></div>
+      <div class="bar hot"><i style="height:110px"></i><span>B</span></div>
+      <div class="bar"><i style="height:12px"></i><span>C</span></div>
+      <div class="bar"><i style="height:8px"></i><span>D</span></div>
+    </div>
+  </div>
+  <div class="panel" style="left:590px">
+    <h3><span class="no">2</span>同じ正解の問題が何度も出る</h3>
+    <div class="q" style="top:64px"><b>問 3</b>AI 活用を進める組織づくり…<em>正解：CoE を設置する</em></div>
+    <div class="q" style="top:112px"><b>問 17</b>AI の導入が部門ごとに…<em>正解：CoE を設置する</em></div>
+    <div class="q" style="top:160px"><b>問 42</b>経営層が AI 投資の効果を…<em>正解：CoE を設置する</em></div>
+  </div>
+  <div class="cause" style="left:0"><b>原因</b>正解の記号の配置を AI に任せていた</div>
+  <div class="cause" style="left:590px"><b>原因</b>AI が他の問題を参照せずに 1 問ずつ作問していた。試験全体の計画が存在しなかった</div>
+</div>
+<script>window.addEventListener('load', async () => { await document.fonts.ready; document.body.dataset.ready = '1'; });</script>
+</body></html>
