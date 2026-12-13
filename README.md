@@ -6,19 +6,19 @@
 
 | 年月 | タイトル | パス |
 | --- | --- | --- |
-| 2026.12 | 300 人の講義で1人ずつ問いかける AI（コーネル大学 Socratic Chat） | [`2026_12/cornell-socratic-chat/`](2026_12/cornell-socratic-chat/) |
+| 2026.12 | 学生のつまずきを先に見つける AI アドバイザー | [`2026_12/student-advising-assistant/`](2026_12/student-advising-assistant/) |
 | 2026.10 | AWS 認定の学習サイトをサーバレスで作って運用している話 | [`2026_10/aws-certification-navigator/`](2026_10/aws-certification-navigator/) |
 | 2026.10 | AWS×教育の公式リソース100連発 | [`2026_10/aws-and-bunkyo-resources-index/`](2026_10/aws-and-bunkyo-resources-index/) |
 | 2026.09 | 最近AIでやったこと10選 | [`2026_09/what-did-with-ai-recently/`](2026_09/what-did-with-ai-recently/) |
 
-### 300 人の講義で1人ずつ問いかける AI（2026_12/cornell-socratic-chat）
+### 学生のつまずきを先に見つける AI アドバイザー（2026_12/student-advising-assistant）
 
-re:Invent 2026 の EXPO の教育展示から、コーネル大学の Socratic Chat を取り上げた教育向け AWS WG の発表です（22 slides）。
+re:Invent 2026 の EXPO の教育展示「Student advising assistant」を取り上げた、教育向け AWS WG の発表です（24 slides）。
 
-- 展示：公共部門エリア「Civic Commons」の教育キオスク（10 の事例）
-- 授業の変化：ブルームの分類に沿って AI が問いを深める。2024 年秋に 5 科目・500 人超
-- AWS の構成：Socratic Chat（Canvas ＋ Amazon Bedrock の Claude）と、学内の AI 基盤（ECS on Fargate・LiteLLM・Bedrock Guardrails）
-- 日本で動かすには：米国と日本の教育データの制度の違い、国と教育委員会が先に動かすべきこと（発表者の案）
+- 展示：公共部門エリア「Civic Commons」の教育キオスク（10 の事例）と、発表者が撮った画面
+- 誰の何を助けるか：画面の4つの成果を、学生1人の1学期と編入生の例で説明
+- AWS の構成：画面の Amazon Bedrock・Amazon S3 で描いた構成（推定）と、re:Invent 2026 のチョークトーク IND3322 の構成
+- 日本で作るには：AI に読ませるデータと制度の、米国と日本の違い（発表者の案つき）
 
 ### AWS認定合格ナビゲーター（2026_10/aws-certification-navigator）
 
